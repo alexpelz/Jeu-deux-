@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendu en Ligne</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2em;
+        }
+
+        #homeScreen {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(72, 187, 120, 0.3);
+        }
+
+        input {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #gameScreen {
+            display: none;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .role-badge {
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .pendu-display {
+            text-align: center;
+            margin: 30px 0;
+            font-size: 3em;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            min-height: 60px;
+            word-break: break-all;
+            letter-spacing: 10px;
+        }
+
+        .mistakes {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.1em;
+            color: #e53e3e;
+            font-weight: bold;
+        }
+
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(35px, 1fr));
+            gap: 8px;
+            margin: 25px 0;
+        }
+
+        .key {
+            padding: 10px;
+            border: 2px solid #cbd5e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .key:hover:not(:disabled) {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .key:disabled {
+            background: #e0e0e0;
+            color: #999;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .chat-container {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            height: 200px;
+            display: flex;
+            flex-direction: column;
+            margin: 20px 0;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f7fafc;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .message-name {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 0.9em;
+        }
+
+        .message-text {
+            margin-top: 5px;
+            color: #333;
+            word-break: break-word;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .chat-input input {
+            flex: 1;
+            margin: 0;
+        }
+
+        .chat-input button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #recapScreen {
+            display: none;
+            text-align: center;
+        }
+
+        .recap-title {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .recap-word {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .recap-stats {
+            margin: 20px 0;
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-group input {
+            flex: 1;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .pendu-display {
+                font-size: 2em;
+                letter-spacing: 5px;
+            }
+
+            .keyboard {
+                grid-template-columns: repeat(auto-fit, minmax(32px, 1fr));
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="homeScreen">
+            <h1>🎮 Pendu en Ligne</h1>
+            <div class="button-group">
+                <button class="btn-primary" onclick="startCreateGame()">➕ Créer une partie</button>
+                <div class="input-group">
+                    <input type="text" id="codeInput" placeholder="Code de la partie...">
+                    <button class="btn-secondary" onclick="startJoinGame()">Rejoindre</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameScreen">
+            <div class="game-header">
+                <h1>🎮 Pendu</h1>
+                <div>
+                    <div class="role-badge" id="roleDisplay"></div>
+                    <div class="role-badge" id="codeDisplay" style="display: none; background: #48bb78; margin-top: 10px;"></div>
+                </div>
+            </div>
+
+            <svg width="150" height="200" style="margin: 0 auto; display: block; border: 1px solid #ddd; border-radius: 8px;">
+                <!-- Potence -->
+                <line x1="10" y1="190" x2="130" y2="190" stroke="black" stroke-width="4" id="base" style="display:none"/>
+                <line x1="30" y1="190" x2="30" y2="10" stroke="black" stroke-width="4" id="vertical" style="display:none"/>
+                <line x1="30" y1="10" x2="110" y2="10" stroke="black" stroke-width="4" id="horizontal" style="display:none"/>
+                <line x1="110" y1="10" x2="110" y2="30" stroke="black" stroke-width="4" id="rope" style="display:none"/>
+
+                <!-- Tête -->
+                <circle cx="110" cy="40" r="10" stroke="black" stroke-width="2" fill="none" id="head" style="display:none"/>
+
+                <!-- Corps -->
+                <line x1="110" y1="50" x2="110" y2="80" stroke="black" stroke-width="2" id="body" style="display:none"/>
+
+                <!-- Bras gauche -->
+                <line x1="110" y1="60" x2="90" y2="70" stroke="black" stroke-width="2" id="leftArm" style="display:none"/>
+
+                <!-- Bras droit -->
+                <line x1="110" y1="60" x2="130" y2="70" stroke="black" stroke-width="2" id="rightArm" style="display:none"/>
+
+                <!-- Jambe gauche -->
+                <line x1="110" y1="80" x2="95" y2="100" stroke="black" stroke-width="2" id="leftLeg" style="display:none"/>
+
+                <!-- Jambe droite -->
+                <line x1="110" y1="80" x2="125" y2="100" stroke="black" stroke-width="2" id="rightLeg" style="display:none"/>
+            </svg>
+
+            <div class="pendu-display" id="wordDisplay"></div>
+            <div class="mistakes" id="mistakesDisplay"></div>
+
+            <div id="wordInputZone" class="hidden">
+                <input type="text" id="wordInput" placeholder="Écris un mot..." maxlength="20">
+                <button class="btn-primary" onclick="submitWord()" style="width: 100%; margin-top: 10px;">Valider le mot</button>
+            </div>
+
+            <div id="keyboardZone" class="hidden">
+                <div class="keyboard" id="keyboard"></div>
+            </div>
+
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input">
+                    <input type="text" id="chatInput" placeholder="Message...">
+                    <button onclick="sendMessage()">Envoyer</button>
+                </div>
+            </div>
+
+            <button class="btn-secondary" onclick="goHome()" style="width: 100%; margin-top: 20px;">← Retour</button>
+        </div>
+
+        <div id="recapScreen">
+            <div class="recap-title" id="recapTitle"></div>
+            <div class="recap-word" id="recapWord"></div>
+            <div class="recap-stats" id="recapStats"></div>
+            <button class="btn-primary" onclick="goHome()" style="width: 100%; margin-top: 30px;">← Nouvelle partie</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+        import { getDatabase, ref, set, onValue, push, get } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDXab6v1FTb3XmV3OpntAX-Jh9A7098VwI",
+            authDomain: "jeu-pendu-123.firebaseapp.com",
+            databaseURL: "https://jeu-pendu-123-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "jeu-pendu-123",
+            storageBucket: "jeu-pendu-123.firebasestorage.app",
+            messagingSenderId: "936534833092",
+            appId: "1:936534833092:web:9aa259aa0c0d172501d691"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let currentGameId = null;
+        let currentRole = null;
+        let playerName = null;
+        let gameState = null;
+
+        function generateGameCode() {
+            return Math.floor(1000 + Math.random() * 9000).toString();
+        }
+
+        window.startCreateGame = function() {
+            const name = prompt("Quel est ton nom?");
+            if (!name) return;
+
+            playerName = name;
+            const gameCode = generateGameCode();
+            currentGameId = gameCode;
+
+            const gameData = {
+                code: gameCode,
+                players: { [playerName]: { role: null } },
+                state: "waiting",
+                word: "",
+                guessed: [],
+                mistakes: 0,
+                messages: []
+            };
+
+            set(ref(db, `games/${gameCode}`), gameData).then(() => {
+                const role = confirm("Es-tu le devineur? (OK=oui, Annuler=tu choisis le mot)");
+                currentRole = role ? "guesser" : "wordPicker";
+                set(ref(db, `games/${gameCode}/players/${playerName}/role`), currentRole);
+                startGame();
+                // Afficher le code
+                setTimeout(() => {
+                    document.getElementById("codeDisplay").textContent = `Code: ${gameCode}`;
+                    document.getElementById("codeDisplay").style.display = "block";
+                }, 500);
+            });
+        };
+
+        window.startJoinGame = function() {
+            const code = document.getElementById("codeInput").value.trim();
+            if (!code) {
+                alert("Rentre le code de la partie!");
+                return;
+            }
+
+            const name = prompt("Quel est ton nom?");
+            if (!name) return;
+
+            playerName = name;
+            currentGameId = code;
+
+            get(ref(db, `games/${code}`)).then((snapshot) => {
+                if (!snapshot.exists()) {
+                    alert("Cette partie n'existe pas!");
+                    return;
+                }
+
+                const game = snapshot.val();
+                const otherPlayer = Object.values(game.players)[0];
+                const otherRole = otherPlayer.role;
+                currentRole = otherRole === "guesser" ? "wordPicker" : "guesser";
+
+                set(ref(db, `games/${code}/players/${playerName}`), { role: currentRole });
+                startGame();
+            });
+        };
+
+        function startGame() {
+            document.getElementById("homeScreen").style.display = "none";
+            document.getElementById("gameScreen").style.display = "block";
+            document.getElementById("recapScreen").style.display = "none";
+
+            document.getElementById("roleDisplay").textContent = currentRole === "guesser" ? "🕵️ Devineur" : "✍️ Choix du mot";
+
+            if (currentRole === "guesser") {
+                document.getElementById("keyboardZone").classList.remove("hidden");
+                document.getElementById("wordInputZone").classList.add("hidden");
+                initKeyboard();
+            } else {
+                document.getElementById("wordInputZone").classList.remove("hidden");
+                document.getElementById("keyboardZone").classList.add("hidden");
+            }
+
+            onValue(ref(db, `games/${currentGameId}`), (snapshot) => {
+                gameState = snapshot.val();
+                updateGameDisplay();
+            });
+
+            onValue(ref(db, `games/${currentGameId}/messages`), (snapshot) => {
+                if (snapshot.exists()) {
+                    const messages = snapshot.val();
+                    document.getElementById("chatMessages").innerHTML = "";
+                    Object.values(messages).forEach(msg => {
+                        displayMessage(msg.player, msg.text);
+                    });
+                }
+            });
+        }
+
+        function initKeyboard() {
+            const letters = "abcdefghijklmnopqrstuvwxyz".toUpperCase().split("");
+            const keyboard = document.getElementById("keyboard");
+            keyboard.innerHTML = "";
+
+            letters.forEach(letter => {
+                const btn = document.createElement("button");
+                btn.textContent = letter;
+                btn.className = "key";
+                btn.onclick = () => guessLetter(letter, btn);
+                keyboard.appendChild(btn);
+            });
+        }
+
+        function guessLetter(letter, btn) {
+            btn.disabled = true;
+
+            if (gameState.guessed.includes(letter)) return;
+
+            const newGuessed = [...gameState.guessed, letter];
+            set(ref(db, `games/${currentGameId}/guessed`), newGuessed);
+
+            if (!gameState.word.toUpperCase().includes(letter)) {
+                set(ref(db, `games/${currentGameId}/mistakes`), gameState.mistakes + 1);
+            }
+
+            checkGameEnd();
+        }
+
+        window.submitWord = function() {
+            const word = document.getElementById("wordInput").value.trim().toUpperCase();
+            if (!word) {
+                alert("Écris un mot!");
+                return;
+            }
+
+            set(ref(db, `games/${currentGameId}/word`), word);
+            set(ref(db, `games/${currentGameId}/guessed`), []);
+            set(ref(db, `games/${currentGameId}/mistakes`), 0);
+            set(ref(db, `games/${currentGameId}/state`), "playing");
+            document.getElementById("wordInput").value = "";
+        };
+
+        function updateGameDisplay() {
+            if (!gameState) return;
+            if (!gameState.guessed) gameState.guessed = [];
+            if (!gameState.mistakes) gameState.mistakes = 0;
+
+            // Afficher les parties du pendu selon les fautes
+            const parts = ['base', 'vertical', 'horizontal', 'rope', 'head', 'body', 'leftArm', 'rightArm', 'leftLeg'];
+            parts.forEach((part, index) => {
+                const el = document.getElementById(part);
+                if (el) el.style.display = gameState.mistakes > index ? 'block' : 'none';
+            });
+
+            if (gameState.word) {
+                let display = "";
+                for (let letter of gameState.word) {
+                    if (gameState.guessed.includes(letter)) {
+                        display += letter + " ";
+                    } else {
+                        display += "_ ";
+                    }
+                }
+                document.getElementById("wordDisplay").textContent = display.trim();
+            } else {
+                document.getElementById("wordDisplay").textContent = "En attente du mot...";
+            }
+
+            document.getElementById("mistakesDisplay").textContent = `Fautes: ${gameState.mistakes}/11`;
+
+            if (gameState.state === "won" || gameState.state === "lost") {
+                setTimeout(showRecap, 500);
+            }
+        }
+
+        function checkGameEnd() {
+            if (!gameState.word) return;
+
+            const isWon = gameState.word.split("").every(letter => gameState.guessed.includes(letter));
+            const isLost = gameState.mistakes >= 11;
+
+            if (isWon) {
+                set(ref(db, `games/${currentGameId}/state`), "won");
+            } else if (isLost) {
+                set(ref(db, `games/${currentGameId}/state`), "lost");
+            }
+        }
+
+        function showRecap() {
+            document.getElementById("gameScreen").style.display = "none";
+            document.getElementById("recapScreen").style.display = "block";
+
+            const isWon = gameState.state === "won";
+            document.getElementById("recapTitle").textContent = isWon ? "🎉 Gagné!" : "💀 Perdu!";
+            document.getElementById("recapWord").textContent = gameState.word;
+            document.getElementById("recapStats").innerHTML = `
+                <p>Fautes: ${gameState.mistakes}/11</p>
+                <p>Lettres trouvées: ${gameState.guessed.join(", ")}</p>
+            `;
+        }
+
+        window.sendMessage = function() {
+            const input = document.getElementById("chatInput");
+            const text = input.value.trim();
+            if (!text) return;
+
+            const msg = {
+                player: playerName,
+                text: text,
+                timestamp: Date.now()
+            };
+
+            push(ref(db, `games/${currentGameId}/messages`), msg);
+            input.value = "";
+        };
+
+        function displayMessage(player, text) {
+            const chatMessages = document.getElementById("chatMessages");
+            const msgDiv = document.createElement("div");
+            msgDiv.className = "message";
+            msgDiv.innerHTML = `<div class="message-name">${player}</div><div class="message-text">${text}</div>`;
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        window.goHome = function() {
+            currentGameId = null;
+            currentRole = null;
+            playerName = null;
+            gameState = null;
+
+            document.getElementById("homeScreen").style.display = "flex";
+            document.getElementById("gameScreen").style.display = "none";
+            document.getElementById("recapScreen").style.display = "none";
+            document.getElementById("codeInput").value = "";
+        };
+
+        document.addEventListener("keypress", (e) => {
+            if (e.key === "Enter" && document.getElementById("chatInput") === document.activeElement) {
+                window.sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
